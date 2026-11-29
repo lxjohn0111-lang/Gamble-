@@ -38,7 +38,10 @@ craps, baccarat, sic bo, video poker) above 100%. All difficulty knobs live in `
 * Dropped chips sparkle on the carpet. Grab them.
 * "Fingers" Fontaine, the loan shark, will always lend you money (50% interest, added to tomorrow's quota).
 * Lose 4 bets in a row and **Lady Luck** steps in: wins pay +25% for 75 seconds. Hot streaks add up to +15% more.
-* Big wins trigger banners, coin showers, and the whole crowd of jelly patrons turns around to cheer.
+* Every win pops a big "+$X" and coins hop out of the machine. BIG / MEGA / JACKPOT wins play a full sequence
+  (`src/ui/celebrate.js`, `src/world/winfx.js`): spinning light rays, a rolling count-up that upgrades BIG → MEGA → JACKPOT,
+  3D gold coins bursting out of the machine, a gold light pulse, camera shake, coin and confetti rain, and the whole
+  crowd of jelly patrons turns around to cheer. It all sits in the screen area the game panel leaves free.
 
 ## Controls
 

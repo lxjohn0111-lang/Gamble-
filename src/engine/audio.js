@@ -334,6 +334,13 @@ const SFX = {
     for (let k = 0; k < 4; k++) [0, 4, 7, 12, 16].forEach((n, i) => this.fm(mtof(72 + n + k * 2), 0.45, { ratio: 3.5, index: 3, gain: 0.07 * v, when: k * 0.5 + i * 0.07, dest: d }));
     for (let i = 0; i < 40; i++) this.tone(2000 + Math.random() * 3000, 0.1, { type: 'sine', gain: 0.025 * v, when: Math.random() * 2.2, dest: d });
   },
+  // rising tick while a big-win amount rolls up (o.k = 0..1 progress)
+  countTick(d, v, o) { const k = o.k || 0; this.tone(880 * Math.pow(2, k * 1.5), 0.05, { type: 'square', gain: 0.022 * v, dest: d, filter: 4000 }); },
+  // BIG -> MEGA -> JACKPOT upgrade: whoosh up into a bright chord
+  tierUp(d, v) {
+    this.noise(0.35, { type: 'bandpass', freq: 600, q: 0.9, gain: 0.16 * v, dest: d, sweep: 5000 });
+    [0, 7, 12, 16, 19].forEach((n, i) => this.fm(mtof(76 + n), 0.55, { ratio: 2, index: 2, gain: 0.05 * v, when: 0.18 + i * 0.03, dest: d }));
+  },
   bell(d, v) { this.fm(1318, 1.2, { ratio: 3.5, index: 5, gain: 0.12 * v, dest: d }); },
   lose(d, v) { this.tone(392, 0.25, { type: 'triangle', gain: 0.08 * v, dest: d }); this.tone(330, 0.25, { type: 'triangle', gain: 0.08 * v, when: 0.2, dest: d }); this.tone(262, 0.5, { type: 'triangle', gain: 0.09 * v, when: 0.4, dest: d, slide: 240 }); },
   bust(d, v) { this.tone(110, 0.5, { type: 'sawtooth', gain: 0.07 * v, dest: d, slide: 60, filter: 600 }); },

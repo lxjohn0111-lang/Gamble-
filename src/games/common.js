@@ -60,10 +60,10 @@ export class Station {
     const d = this.ctx.director;
     if (profit <= 0) return;
     const ratio = profit / Math.max(1, stake);
-    if (ratio >= 50 || profit >= 5000) { d.bigWin('JACKPOT!', '+' + fmtMoney(profit), 'jackpot', pos || this.worldPos()); }
-    else if (ratio >= 10 || profit >= 1500) { d.bigWin('MEGA WIN!', '+' + fmtMoney(profit), 'mega', pos || this.worldPos()); }
-    else if (ratio >= 4 || profit >= 400) { d.bigWin('BIG WIN!', '+' + fmtMoney(profit), 'big', pos || this.worldPos()); }
-    else { audio.play('winSmall'); d.flash(0.25, 0xffd060); }
+    if (ratio >= 50 || profit >= 5000) { d.bigWin('JACKPOT!', '+' + fmtMoney(profit), 'jackpot', pos || this.worldPos(), profit); }
+    else if (ratio >= 10 || profit >= 1500) { d.bigWin('MEGA WIN!', '+' + fmtMoney(profit), 'mega', pos || this.worldPos(), profit); }
+    else if (ratio >= 4 || profit >= 400) { d.bigWin('BIG WIN!', '+' + fmtMoney(profit), 'big', pos || this.worldPos(), profit); }
+    else d.smallWin(profit, pos || this.worldPos(), ratio);
   }
   dispose() {}
 }

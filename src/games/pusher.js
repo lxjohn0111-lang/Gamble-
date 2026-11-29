@@ -218,7 +218,7 @@ export class CoinPusher extends Station {
       this.pendingWin = (this.pendingWin || 0) + value;
       this.won += value;
       setTimeout(() => audio.play(c.prize ? 'jackpot' : 'coin', { pos: this.worldPos(), vol: 0.7 }), 250);
-      if (c.prize) { this.ui.toast(`🏆 Golden Jelly prize! +${fmtMoney(value)}`, 'gold'); this.ctx.director.flash(0.3, 0xffd060); }
+      if (c.prize) { this.ui.toast(`🏆 Golden Jelly prize! +${fmtMoney(value)}`, 'gold'); this.ctx.director.smallWin(value, this.worldPos(), 3); }
     }
   }
 

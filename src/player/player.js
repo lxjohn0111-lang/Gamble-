@@ -96,6 +96,18 @@ export class Player {
     else this.vmLeft.visible = false;
   }
   poke() { this.reach = 1; }
+  /** Camera shake for big wins (amount ~0.3 for BIG, 1 for JACKPOT); decays over ~1 s. */
+  shake(amount) { this.shakeA = Math.max(this.shakeA || 0, amount); }
+  applyShake(dt) {
+    if (!(this.shakeA > 0.001)) return;
+    const a = this.shakeA, t = performance.now() / 1000;
+    this.camera.position.x += Math.sin(t * 47.3) * 0.014 * a;
+    this.camera.position.y += Math.sin(t * 59.1 + 1.3) * 0.012 * a;
+    this.camera.position.z += Math.sin(t * 41.7 + 2.1) * 0.01 * a;
+    _e.set(Math.sin(t * 53.1) * 0.012 * a, Math.sin(t * 38.9 + 0.7) * 0.012 * a, Math.sin(t * 44.2 + 2.4) * 0.018 * a);
+    this.camera.quaternion.multiply(_q.setFromEuler(_e));
+    this.shakeA = Math.max(0, a - dt * 1.4);
+  }
 
   // -------------------------------------------------------------- seat transitions
   /** Move the camera to a fixed game pose (world position + look target). */
@@ -134,6 +146,7 @@ export class Player {
       this.camera.quaternion.slerpQuaternions(tr.qf, tr.qt, k);
       this.vm.visible = tr.then === 'walk' ? k > 0.6 : k < 0.4;
       if (tr.t >= 1) { this.mode = tr.then; this.trans = null; }
+      this.applyShake(dt);
       return;
     }
     if (this.mode === 'seat') {
@@ -144,6 +157,7 @@ export class Player {
       this.camera.quaternion.copy(s.q);
       if (this.drunk > 0) { _q.setFromAxisAngle(_v.set(0, 0, 1), Math.sin(t * 1.1) * 0.03 * this.drunk); this.camera.quaternion.multiply(_q); }
       this.vm.visible = false;
+      this.applyShake(dt);
       return;
     }
     if (this.mode === 'frozen') return;
@@ -203,6 +217,7 @@ export class Player {
     this.camera.position.set(this.pos.x + Math.cos(this.yaw) * bobX, EYE + bobY, this.pos.z - Math.sin(this.yaw) * bobX);
     _e.set(this.pitch + (this.drunk ? Math.sin(t * 0.6) * 0.03 * this.drunk : 0), this.yaw, this.roll);
     this.camera.quaternion.setFromEuler(_e);
+    this.applyShake(dt);
   }
 
   collide(colliders, npcs) {

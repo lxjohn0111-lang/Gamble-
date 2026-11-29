@@ -95,6 +95,14 @@ const CHECK = () => {
   await page.evaluate(() => { const D = window.__gamble.director; D.ui.closeOverlay(); D.openShop(); });
   await page.waitForTimeout(900);
   await snap('ov-shop');
+  // end-of-night summary and game over
+  await page.evaluate(() => { const D = window.__gamble.director; D.ui.closeOverlay(); D.phase = 'play'; const st = window.__gamble.director; st.paused = false; });
+  await page.evaluate(async () => { const { state } = await import('/src/game/state.js'); state.money = state.quota + 1234; window.__gamble.director.endNight(true); });
+  await page.waitForTimeout(1500);
+  await snap('ov-night');
+  await page.evaluate(() => { const D = window.__gamble.director; D.ui.closeOverlay(); D.phase = 'play'; D.gameOver('time'); });
+  await page.waitForTimeout(1500);
+  await snap('ov-gameover');
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 1));
   let total = 0;
   for (const [k, v] of Object.entries(report)) { total += v.issues.length; console.log(`${k}: cover=${v.panelCover} btns=${v.nBtns} issues=${v.issues.length}`); v.issues.slice(0, 8).forEach((s) => console.log('   ', s)); }

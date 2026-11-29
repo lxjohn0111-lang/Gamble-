@@ -1,6 +1,7 @@
 import { fmtMoney, clamp } from '../engine/util.js';
 import { audio } from '../engine/audio.js';
 import { BALANCE } from '../game/balance.js';
+import { Celebration } from './celebrate.js';
 
 // ============================================================================
 //  DOM UI: HUD, prompts, toasts, banners, station panels, overlays.
@@ -18,6 +19,8 @@ export class UI {
     this.hotkeys = new Map();
     this.displayMoney = 0; this.targetMoney = 0;
     this.build();
+    this.fx = new Celebration(this);
+    document.addEventListener('touchstart', () => {}, { passive: true }); // enables instant :active press feedback on iOS
     this.updateLayout();
     window.addEventListener('resize', () => this.updateLayout());
     window.addEventListener('orientationchange', () => setTimeout(() => this.updateLayout(), 50));
@@ -190,6 +193,9 @@ export class UI {
     setTimeout(() => f.remove(), 1700);
   }
   banner(big, small = '', kind = '', dur = 2200) {
+    // wait for a running win celebration so two big titles never overlap
+    const busy = this.fx ? this.fx.busyFor() : 0;
+    if (busy > 60) { setTimeout(() => this.banner(big, small, kind, dur), busy); return; }
     if (this._banner) this._banner.remove();
     const b = h('div', 'banner ' + kind, `<div class="big">${big}</div>${small ? `<div class="small">${small}</div>` : ''}`);
     this.root.append(b);

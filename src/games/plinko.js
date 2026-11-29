@@ -155,7 +155,7 @@ export class Plinko extends Station {
     const profit = gross - b.bet;
     if (this.panel) this.panel.msg(`${mult}× → ${fmtMoney(gross)}`, profit > 0 ? 'win' : profit < 0 ? 'lose' : '');
     if (mult >= 8) this.celebrate(profit, b.bet);
-    else if (profit > 0) this.ctx.director.flash(0.08, 0xffd060);
+    else if (profit > 0) { this.ctx.director.flash(0.08, 0xffd060); this.ctx.director.smallWin(profit, this.worldPos(), profit / b.bet, true); }
     // screen-space floater near the bucket
     const wp = this.w(bk.position.x, bk.position.y + 0.12, 0);
     const v = wp.project(this.ctx.camera);

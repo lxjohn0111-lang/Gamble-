@@ -14,6 +14,7 @@ import { cocktailGlass } from '../world/props.js';
 import { Jelly, randomOutfit } from '../characters/jelly.js';
 import { h } from '../ui/ui.js';
 import { quotaFor, casinoFor } from '../world/days.js';
+import { WinFX } from '../world/winfx.js';
 
 // ============================================================================
 //  The Director runs a night at the casino and everything between nights.
@@ -31,6 +32,8 @@ export class Director {
     this.flashA = 0; this.flashColor = new THREE.Color(1, 0.8, 0.3);
     this.pickups = [];
     this.ctx = { scene: this.scene, ui: this.ui, state, director: this, tweens: this.tweens, audio, camera: this.camera };
+    this.winfx = new WinFX(this.scene);
+    this.ui.fx.onPeak = (tier, final) => this.winPeak(tier, final);
 
     state.on('money', (m, delta) => {
       this.ui.setMoney(m, delta);
@@ -255,6 +258,7 @@ export class Director {
       audio.setListener(this.camera.position, this.player.forward(this._fw || (this._fw = new THREE.Vector3())));
       audio.updateAmbience(dt);
       this.updatePickups(dt, t);
+      this.winfx.update(dt);
       if (this.world.jackpotBoards) { this._jbT = (this._jbT || 0) + dt; if (this._jbT > 0.12) { this._jbT = 0; for (const jb of this.world.jackpotBoards) jb.userData.draw(this.jackpot, t); } }
     }
     // interaction
@@ -443,16 +447,44 @@ export class Director {
   }
 
   // --------------------------------------------------------------- big moments
-  bigWin(title, sub, tier, pos) {
-    const kind = tier === 'jackpot' ? '' : tier === 'mega' ? '' : '';
-    this.ui.banner(title, sub, kind, tier === 'jackpot' ? 3600 : 2400);
-    audio.play(tier === 'big' ? 'winBig' : 'jackpot');
-    audio.play('coins', { count: tier === 'big' ? 10 : 24 });
+  /**
+   * BIG / MEGA / JACKPOT: the 2D sequence (rays, rolling count-up that upgrades
+   * BIG -> MEGA -> JACKPOT, coin and confetti rain) drives winPeak() at each step.
+   */
+  bigWin(title, sub, tier, pos, amount = 0) {
+    this._winPos = pos ? pos.clone() : null;
+    this.ui.fx.win(tier, amount);
     setTimeout(() => audio.play('cheer', { pos: pos ? pos : undefined, vol: 0.9 }), 250);
-    this.flash(tier === 'big' ? 0.35 : 0.6, 0xffd060);
     if (this.crowd && pos) this.crowd.reactAt(pos, 'win', tier === 'big' ? 7 : 12);
     if (tier !== 'big') { SDK.happytime(); state.stats.jackpots++; }
-    this.coinShower(tier === 'big' ? 40 : 110);
+  }
+  /** One step of a big-win sequence: flash, camera shake, light pulse and a coin fountain from the station. */
+  winPeak(tier, final) {
+    const P = { big: [0.35, 0.35, 4, 30, 1], mega: [0.48, 0.7, 6.5, 55, 1.2], jackpot: [0.6, 1, 9, 90, 1.45] }[tier];
+    const [fl, sh, glow, coins, power] = P;
+    this.flash(fl, 0xffd060);
+    this.player.shake(sh);
+    audio.play(tier === 'big' ? 'winBig' : 'jackpot');
+    audio.play('coins', { count: tier === 'big' ? 12 : tier === 'mega' ? 18 : 26 });
+    if (tier === 'jackpot' && final) setTimeout(() => audio.play('cheer', { vol: 1 }), 400);
+    this.stationBurst(this._winPos, coins, power, glow);
+  }
+  /** Every smaller win: a "+$X" pop, a soft flash and a few coins hopping out of the machine. */
+  smallWin(profit, pos, ratio = 1, quiet = false) {
+    this.ui.fx.pop(profit);
+    if (quiet) { this.stationBurst(pos, 2, 0.6, 0); return; }
+    audio.play('winSmall');
+    audio.play('coins', { count: Math.min(6, 2 + Math.round(ratio)) });
+    this.flash(0.28, 0xffd060);
+    this.stationBurst(pos, Math.round(clamp(4 + ratio * 3, 4, 14)), 0.75, 2.2);
+  }
+  stationBurst(pos, coins, power, glow) {
+    if (!pos) return;
+    const cam = this.camera.position;
+    const dx = cam.x - pos.x, dz = cam.z - pos.z, dl = Math.hypot(dx, dz) || 1;
+    const from = new THREE.Vector3(pos.x + (dx / dl) * 0.35, 1.2, pos.z + (dz / dl) * 0.35);
+    if (coins > 0) this.winfx.fountain(from, cam, coins, power);
+    if (glow > 0) this.winfx.glow(from.clone().setY(1.7), glow);
   }
   bigLoss(pos, amount) {
     if (amount < 200) return;
@@ -462,19 +494,7 @@ export class Director {
   }
   flash(a, color) { this.flashA = Math.max(this.flashA, a); this.flashColor.set(color); }
 
-  coinShower(n) {
-    // DOM coin shower: cheap and very satisfying
-    const root = this.ui.root;
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement('div');
-      c.className = 'coin-fx';
-      const size = 18 + Math.random() * 22;
-      c.style.cssText = `position:absolute;left:${Math.random() * 100}vw;top:-40px;width:${size}px;height:${size}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc23a 45%,#a86a0a);box-shadow:inset 0 0 0 3px #d8941a,0 3px 8px rgba(0,0,0,.5);z-index:15;pointer-events:none;`;
-      root.append(c);
-      const dur = 1400 + Math.random() * 1600, delay = Math.random() * 700;
-      c.animate([{ transform: `translateY(0) rotateY(0deg)` }, { transform: `translateY(${window.innerHeight + 80}px) rotateY(${720 + Math.random() * 720}deg)` }], { duration: dur, delay, easing: 'cubic-bezier(.4,.1,.8,.6)' }).onfinish = () => c.remove();
-    }
-  }
+  coinShower(n) { this.ui.fx.rain(n > 60 ? 'mega' : 'big', 1500); }
 
   // --------------------------------------------------------------- end of night
   tryExit() {
