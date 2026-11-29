@@ -1,17 +1,12 @@
-CONTROLS
-Mouse ............ Look around (click the game first to capture the mouse)
+CONTROLS (keyboard & mouse)
+Mouse ............ Look around (click the game first)
 W A S D / Arrows . Walk
 Shift ............ Run
 E / Left click ... Play a game, order at the bar, use the ATM, leave through the EXIT
-Esc .............. Leave a game / pause menu (volume, music, sensitivity, graphics)
-Space ............ Main action in every game (spin, deal, drop, throw, shake, start)
+Space ............ Main action in a game (spin, deal, drop, throw, start)
+Esc .............. Leave a game / pause menu
+Mouse in games ... Click chips and bets, click the roulette table to place chips, drag to scratch tickets
 
-IN THE GAMES
-Mouse ............ Click chips and bet buttons; click the roulette felt to place bets; drag to scratch tickets
-H / S / D / P .... Blackjack: Hit, Stand, Double, Split
-1 to 5 ........... Video Poker: hold cards
-R ................ Repeat your last bet (Roulette, Wheel, Baccarat, Sic Bo)
-A / D ............ Coin pusher: move the coin dropper
-Hold Space ....... Craps: charge your throw, release to roll
-
-Touch screens: left stick to walk, drag on the right side to look, USE button to interact.
+CONTROLS (touch)
+Left stick: walk · Drag on the right side: look · USE: play / interact · RUN: run
+Pause button (top right): pause menu · Tap chips, bets and the table in games

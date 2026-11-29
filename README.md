@@ -102,7 +102,7 @@ npm run build:crazygames  # single-file build: crazygames-upload/index.html + Ga
 | `Gamble-CrazyGames.zip` | Upload as the HTML5 game. It holds a single `index.html` with all code, styles and the SDK tag inlined. |
 | `index.html` | The same file unzipped, for a quick local test. |
 | `videos/Gamble-landscape-1920x1080.mp4` | Landscape gameplay video (16:9, 20 s, H.264, silent). |
-| `videos/Gamble-portrait-1080x1920.mp4` | Portrait gameplay video (9:16, 20 s, H.264, silent). |
+| `videos/Gamble-portrait-1080x1620.mp4` | Portrait gameplay video (1080×1620, 20 s, H.264, silent). |
 | `covers/Gamble-cover-1920x1080.jpg`, `-800x1200.jpg`, `-800x800.jpg` | Landscape, portrait and square covers. |
 | `description.txt`, `controls.txt` | Store-page text. |
 

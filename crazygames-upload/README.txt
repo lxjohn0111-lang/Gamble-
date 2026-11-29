@@ -10,7 +10,7 @@ What goes where in the CrazyGames developer portal:
                                   (open it in Chrome). Saves fall back to
                                   localStorage when it runs outside CrazyGames.
   videos/Gamble-landscape-1920x1080.mp4 ... Landscape gameplay video (16:9)
-  videos/Gamble-portrait-1080x1920.mp4 .... Portrait gameplay video (9:16)
+  videos/Gamble-portrait-1080x1620.mp4 .... Portrait gameplay video (2:3)
   covers/Gamble-cover-1920x1080.jpg ....... Landscape cover (16:9)
   covers/Gamble-cover-800x1200.jpg ........ Portrait cover (2:3)
   covers/Gamble-cover-800x800.jpg ......... Square cover (1:1)
